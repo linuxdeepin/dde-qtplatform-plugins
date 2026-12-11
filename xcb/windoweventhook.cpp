@@ -364,6 +364,13 @@ void WindowEventHook::handleFocusInEvent(QXcbWindowEventListener *el, const xcb_
             return;
     }
 
+    // Ungrab reports the existing X11 focus again, which can differ from Qt's popup focus.
+    if (event->mode == XCB_NOTIFY_MODE_UNGRAB && window->connection()->focusWindow() == w->handle()) {
+        const QWindow *popup = QGuiApplication::focusWindow();
+        if (popup && popup->type() == Qt::Popup && popup->isVisible() && w->isAncestorOf(popup))
+            return;
+    }
+
     VtableHook::callOriginalFun(el, &QXcbWindowEventListener::handleFocusInEvent, event);
 }
 
